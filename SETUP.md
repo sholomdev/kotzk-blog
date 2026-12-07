@@ -7,12 +7,38 @@ the domain renewal at GoDaddy (paid through June 2028).
 
 What was migrated from WordPress:
 - All 219 posts (2011 to Nov 2026), at the **same URLs** as before, so old links and Google results keep working.
-- The About and Contact pages, and the categories and tags (same `/category/...` and `/tag/...` URLs).
+  Nine of them were repeat copies of other posts (re-published revisions); each was merged into its original,
+  which now has the newest text, and the copy's URL redirects there. That leaves 210 posts.
+- The About and Contact pages. Old `/category/...` and `/tag/...` links redirect to their new homes.
 - 82 comments, shown read-only under their posts.
 - About 530 images, PDFs and audio files, now stored with the site. Images were resized to at most
   1600px wide. Eight images that were already broken on the old site (expired Google Docs images) are still missing.
 
-New features: a search page, an index of every post by year, and an RSS feed at `/feed.xml`.
+## How posts are organized
+
+Posts are filed **automatically** each time the site is built, by `lib/taxonomy.js`, which reads every
+post's title and text. New posts are filed too, with nothing extra to do.
+
+- **Parsha**: picks up the parsha from the title (or the opening lines), in all the spellings Dad uses
+  ("VaYetza", "Vayeitzei", "Va'era", "Chai Sarah"…). See `/parsha/`, which lists all 54 parshas by sefer.
+- **10 categories**: Weekly Parsha, Kotzker Rebbe, Divrei Torah, Family History, Yahrzeits &
+  Remembrance, Family Celebrations, Holidays, Jewish History, Synagogues & Travels, My Life.
+- **About 100 topics** in groups: Kotzk & Chassidus, Holidays, Rabbis & Thinkers, History, Places,
+  Shuls, Family, Subjects. See `/topics/`.
+
+Ways to browse: the home page, `/parsha/`, `/topics/`, `/index/` (every post by year, with
+`/2023/` and `/2023/08/` style pages), search with filters (category, parsha, topic, year), and on each post:
+"More on Parshas …" and "You might also like".
+
+**Adjusting it:**
+- Add a person, place or subject: add a line to `TOPICS` in `lib/taxonomy.js`, e.g.
+  `["Rabbi Hershel Schachter", "schachter"]`. Every matching post picks it up on the next build.
+- Add a topic to one post by hand: put it in that post's `tags: [...]` line.
+- Remove a wrong automatic topic from one post: add `removeTags: ["Israel"]` to its front matter.
+- See how every post is filed: `node scripts/check-topics.mjs --list`
+
+**Duplicates:** posts that were published more than once on WordPress have been merged (see
+`migration/dedupe.py`). If Dad revises an old post, edit its file in `src/posts/` rather than posting it again.
 
 ---
 
@@ -99,8 +125,9 @@ npm run new-post -- "https://docs.google.com/document/d/XXXXXXXX/edit"
 It asks for:
 - **Title**: suggests the first line of the doc. Press Enter to accept it; that line is then left out of
   the body so it doesn't appear twice. If you type a different title, the first line stays in the post as a heading.
-- **Categories**: type numbers from the list, such as `2,15`, or a new category name.
-- **Tags**: optional.
+- It then shows what the post was **filed under automatically** (parsha, categories, topics).
+- **Categories**: only if you want to add more. Type numbers from the list, such as `3,4`.
+- **Extra topics**: optional, e.g. a person's name.
 - **Publish now? (y/n)**: `y` uploads it, and kotzk.com updates about 2 minutes later.
 
 Bold, italics, headings, lists, tables, links, Hebrew and images all carry over.
@@ -132,5 +159,8 @@ Optional flags for `new-post`: `--title "..."`, `--categories "Divrei Torah,Pars
 | `src/_data/site.json` | Site title, tagline, menu |
 | `src/_data/comments.json` | Old WordPress comments |
 | `src/_includes/`, `src/assets/style.css` | Layout and design |
-| `scripts/new-post.mjs` | Google Doc / Word to post |
+| `lib/taxonomy.js` | Categories, topics and parsha rules |
+| `src/_data/redirects.json` | Old WordPress category/tag URLs and where they now go |
+| `scripts/new-post.mjs` | Google Doc / Word to post (shows what it was filed under) |
+| `scripts/check-topics.mjs` | Lists how every post is filed |
 | `migration/` | The one-time WordPress import (raw export kept as a backup) |

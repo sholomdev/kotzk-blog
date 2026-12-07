@@ -1,12 +1,22 @@
-<ol class="post-list">
-{%- for post in postList %}
-  <li>
-    <article>
-      <p class="entry-meta"><time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>{% if post.data.categories.length %} · {{ post.data.categories | join(", ") }}{% endif %}</p>
+{#- Expects `postList`. Set `compact = true` for a denser list. #}
+<ol class="post-list{% if compact %} compact{% endif %}">
+{%- asyncEach post in postList %}
+  {%- set img = post.content | firstImage %}
+  {%- set th = null %}{% if img %}{% set th = img | thumb(480) %}{% endif %}
+  <li class="post-card{% if th %} has-thumb{% endif %}">
+    <div class="post-card-text">
+      <p class="entry-meta">
+        <time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>
+        {%- if post.data.allCategories.length %} <span aria-hidden="true">·</span> {{ post.data.allCategories | first }}{% endif %}
+        <span aria-hidden="true">·</span> {{ post.data.readingMinutes }} min
+      </p>
       <h2><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
-      <p class="summary">{{ post.content | excerpt }}</p>
-      <a class="more" href="{{ post.url }}">Continue reading<span class="visually-hidden"> {{ post.data.title }}</span> →</a>
-    </article>
+      {%- if not compact %}<p class="summary">{{ post.content | excerpt }}</p>{% endif %}
+      {%- if post.data.parshas.length %}
+      <p class="card-topics">{% for p in post.data.parshas %}<a class="chip chip-parsha" href="{{ p | tagUrl }}">{{ p }}</a>{% endfor %}</p>
+      {%- endif %}
+    </div>
+    {%- if th %}<a class="post-card-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true"><img src="{{ th }}" alt="" loading="lazy"></a>{% endif %}
   </li>
-{%- endfor %}
+{%- endeach %}
 </ol>

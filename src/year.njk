@@ -1,0 +1,18 @@
+---
+layout: base.njk
+pagination:
+  data: collections.postsByYear
+  size: 1
+  alias: yr
+permalink: "{{ yr.url }}"
+eleventyComputed:
+  title: "Posts from {{ yr.year }}"
+---
+<header class="term-header">
+  <p class="eyebrow"><a href="/index/">Archive</a></p>
+  <h1 class="list-title">{{ yr.year }}</h1>
+  <p class="term-count">{{ yr.posts.length }} posts</p>
+  <nav class="year-jump" aria-label="Months">{% for m in yr.months %}<a href="{{ m.url }}">{{ m.month | monthName }}</a>{% endfor %}</nav>
+</header>
+{%- set postList = yr.posts %}{% set compact = true %}
+{% include "post-list.njk" %}

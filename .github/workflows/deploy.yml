@@ -24,6 +24,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Keep generated thumbnails between builds so they aren't remade every time.
+      - uses: actions/cache@v4
+        with:
+          path: _site/thumbs
+          key: thumbs-${{ hashFiles('src/images/**') }}
+          restore-keys: thumbs-
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

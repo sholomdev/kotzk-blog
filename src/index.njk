@@ -1,17 +1,59 @@
 ---
 layout: base.njk
+mainClass: wide
 pagination:
   data: collections.posts
-  size: 10
-  alias: postList
+  size: 12
+  alias: pagePosts
 permalink: "{% if pagination.pageNumber > 0 %}/page/{{ pagination.pageNumber + 1 }}/{% else %}/{% endif %}"
 ---
 {%- if pagination.pageNumber == 0 %}
-<section class="intro">
-  <p>Torah thoughts, family history and stories of the Kotzker Rebbe and his descendants, by {{ site.author }}, seventh generation of the Kotzker dynasty.</p>
+{%- set lead = pagePosts[0] %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Latest post · {{ lead.date | readableDate }}</p>
+    <h1><a href="{{ lead.url }}">{{ lead.data.title }}</a></h1>
+    <p class="summary">{{ lead.content | excerpt(70) }}</p>
+    <p><a class="button" href="{{ lead.url }}">Read the post</a>
+    {%- for p in lead.data.parshas %} <a class="chip chip-parsha" href="{{ p | tagUrl }}">Parshas {{ p }}</a>{% endfor %}</p>
+  </div>
+  <aside class="hero-aside">
+    <p class="aside-head">About this blog</p>
+    <p>{{ site.description }}</p>
+    <p class="aside-stats"><strong>{{ collections.posts.length }}</strong> posts since 2011 · <a href="/about/">About the author</a></p>
+  </aside>
 </section>
+
+<section class="browse">
+  <h2 class="section-head">Browse the blog</h2>
+  <div class="browse-grid">
+    {%- for c in collections.categoryList %}
+    <a class="browse-card" href="{{ c.url }}">
+      <span class="browse-name">{{ c.name }}</span>
+      <span class="browse-desc">{{ c.description }}</span>
+      <span class="browse-count">{{ c.posts.length }} posts</span>
+    </a>
+    {%- endfor %}
+  </div>
+</section>
+
+<section class="parsha-strip">
+  <h2 class="section-head">Torah by parsha <a class="see-all" href="/parsha/">All parshas →</a></h2>
+  <div class="book-row">
+    {%- for book in collections.parshaBooks %}
+    <div class="book-col">
+      <p class="book-name">{{ book.name }}</p>
+      <p class="book-parshas">{% for p in book.parshas %}{% if p.posts.length %}<a href="{{ p.url }}">{{ p.name }}</a>{% endif %}{% endfor %}</p>
+    </div>
+    {%- endfor %}
+  </div>
+</section>
+
+<h2 class="section-head">Recent posts</h2>
+{%- set postList = pagePosts.slice(1) %}
 {%- else %}
-<h1 class="list-title">Page {{ pagination.pageNumber + 1 }}</h1>
+<h1 class="list-title"><small>All posts</small>Page {{ pagination.pageNumber + 1 }}</h1>
+{%- set postList = pagePosts %}
 {%- endif %}
 {% include "post-list.njk" %}
 <nav class="pager" aria-label="Pages">

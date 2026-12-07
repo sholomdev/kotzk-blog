@@ -11,6 +11,7 @@
   "type": "module",
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy-img": "^6.0.4",
     "mammoth": "^1.13.1",
     "pagefind": "^1.6.0"
   },

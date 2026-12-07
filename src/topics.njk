@@ -1,0 +1,35 @@
+---
+layout: base.njk
+mainClass: wide
+title: Topics
+description: Browse every post by category, person, place, shul or subject.
+permalink: /topics/
+---
+<header class="term-header">
+  <p class="eyebrow">Browse</p>
+  <h1 class="list-title">Topics</h1>
+  <p class="lede">Every post is filed under one or more categories, and tagged with the people, places and subjects it talks about. For the weekly Torah portion, see <a href="/parsha/">Torah by parsha</a>.</p>
+</header>
+
+<h2 class="section-head">Categories</h2>
+<div class="browse-grid">
+  {%- for c in collections.categoryList %}
+  <a class="browse-card" href="{{ c.url }}">
+    <span class="browse-name">{{ c.name }}</span>
+    <span class="browse-desc">{{ c.description }}</span>
+    <span class="browse-count">{{ c.posts.length }} posts</span>
+  </a>
+  {%- endfor %}
+</div>
+
+{%- for group in topicGroups %}
+{%- set items = collections.tagList | byGroup(group) | sortByCount %}
+{%- if items.length %}
+<section class="topic-group" id="{{ group | slugify }}">
+  <h2 class="section-head">{{ group }}</h2>
+  <ul class="chips chips-lg">
+    {%- for t in items %}<li><a class="chip" href="{{ t.url }}">{{ t.name }} <span>{{ t.posts.length }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+{%- endif %}
+{%- endfor %}

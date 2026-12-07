@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: collections.postsByMonth
+  size: 1
+  alias: mo
+permalink: "{{ mo.url }}"
+eleventyComputed:
+  title: "{{ mo.month | monthName }} {{ mo.year }}"
+---
+<header class="term-header">
+  <p class="eyebrow"><a href="/index/">Archive</a> · <a href="/{{ mo.year }}/">{{ mo.year }}</a></p>
+  <h1 class="list-title">{{ mo.month | monthName }} {{ mo.year }}</h1>
+</header>
+{%- set postList = mo.posts %}
+{% include "post-list.njk" %}

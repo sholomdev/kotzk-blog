@@ -3,13 +3,23 @@ layout: base.njk
 title: Search
 permalink: /search/
 ---
-<h1 class="list-title">Search</h1>
+<header class="term-header">
+  <p class="eyebrow">Search</p>
+  <h1 class="list-title">Search the blog</h1>
+  <p class="lede">Search all {{ collections.posts.length }} posts. Use the filters to narrow by category, parsha, topic or year.</p>
+</header>
 <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
 <div id="search"></div>
 <script src="/pagefind/pagefind-ui.js"></script>
 <script>
   window.addEventListener("DOMContentLoaded", () => {
-    new PagefindUI({ element: "#search", showSubResults: true, showImages: false, autofocus: true });
+    const ui = new PagefindUI({
+      element: "#search", showSubResults: true, showImages: false, autofocus: true,
+      openFilters: ["Category"],
+      translations: { placeholder: "Search posts, people, places…" },
+    });
+    const q = new URLSearchParams(location.search).get("q");
+    if (q) ui.triggerSearch(q);
   });
 </script>
-<noscript>Search needs JavaScript. You can browse the <a href="/index/">index of all posts</a> instead.</noscript>
+<noscript>Search needs JavaScript. You can browse the <a href="/index/">archive</a> or <a href="/topics/">topics</a> instead.</noscript>

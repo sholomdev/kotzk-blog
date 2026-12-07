@@ -15,6 +15,7 @@ import readline from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import mammoth from "mammoth";
 import { publish } from "./publish.mjs";
+import { CATEGORIES, classify, htmlToText } from "../lib/taxonomy.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const INBOX = path.join(ROOT, "inbox");
@@ -123,19 +124,25 @@ async function makePost(source) {
   const title = opts.title || await ask("Post title", suggested);
   if (first && decode(first[2]) === title) html = html.slice(first[0].length); // don't repeat the title
 
-  const taxonomy = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "_data", "taxonomy.json"), "utf8"));
-  const cats = Object.keys(taxonomy.categories).filter((c) => c !== "Uncategorized");
+  // Show what the site will file this post under automatically (see lib/taxonomy.js).
+  const auto = classify({ title, text: htmlToText(html) });
+  console.log(`\nFiled automatically under:`);
+  console.log(`  Parsha:     ${auto.parshas.join(", ") || "(none found)"}`);
+  console.log(`  Categories: ${auto.categories.join(", ")}`);
+  console.log(`  Topics:     ${auto.tags.filter((t) => !auto.parshas.includes(t)).join(", ") || "(none)"}`);
+
+  const cats = CATEGORIES.map((c) => c.name);
   let categories;
   if (opts.categories != null) {
     categories = opts.categories.split(",").map((s) => s.trim()).filter(Boolean);
   } else {
-    console.log("\nCategories:");
+    console.log("\nAdd categories? (the automatic ones above are kept)");
     cats.forEach((c, i) => console.log(`  ${String(i + 1).padStart(2)}. ${c}`));
-    const pick = await ask("Category numbers, comma separated (or type a new name; Enter for none)");
+    const pick = await ask("Category numbers, comma separated (Enter to skip)");
     categories = pick.split(",").map((s) => s.trim()).filter(Boolean)
       .map((s) => (/^\d+$/.test(s) && cats[+s - 1]) || s);
   }
-  const tags = (opts.tags ?? (opts.title ? "" : await ask("Tags, comma separated (optional)")))
+  const tags = (opts.tags ?? (opts.title ? "" : await ask("Extra topics, e.g. a person's name, comma separated (Enter to skip)")))
     .split(",").map((s) => s.trim()).filter(Boolean);
 
   const slug = slugify(title);

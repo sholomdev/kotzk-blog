@@ -1,0 +1,20 @@
+---
+layout: base.njk
+---
+{#- Shared by category, topic and parsha pages. Expects `term` and `kind`. #}
+<header class="term-header">
+  <p class="eyebrow">{{ kind }}{% if term.book %} · Sefer {{ term.book }}{% endif %}</p>
+  <h1 class="list-title">{{ term.name if kind != "Parsha" else "Parshas " + term.name }}</h1>
+  {%- if term.description %}<p class="lede">{{ term.description }}</p>{% endif %}
+  <p class="term-count">{{ term.posts.length }} post{% if term.posts.length != 1 %}s{% endif %}</p>
+  {%- set co = term.posts | coTags(term.name, 14) %}
+  {%- if co.length %}
+  <div class="term-related">
+    <span class="small-head">Often together with</span>
+    <ul class="chips">{% for t in co %}<li><a class="chip{% if t.group == 'Parsha' %} chip-parsha{% endif %}" href="{{ t.name | tagUrl }}">{{ t.name }} <span>{{ t.count }}</span></a></li>{% endfor %}</ul>
+  </div>
+  {%- endif %}
+</header>
+{%- if term.posts.length > 15 %}{% set compact = true %}{% endif %}
+{%- set postList = term.posts %}
+{% include "post-list.njk" %}

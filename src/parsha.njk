@@ -1,0 +1,24 @@
+---
+layout: base.njk
+mainClass: wide
+title: Torah by Parsha
+description: Every post on the weekly Torah portion, arranged by sefer and parsha.
+permalink: /parsha/
+---
+<header class="term-header">
+  <p class="eyebrow">Weekly Parsha</p>
+  <h1 class="list-title">Torah by parsha</h1>
+  <p class="lede">Every post on the weekly Torah portion, in order through the five books. Parshas with no posts yet are greyed out.</p>
+</header>
+<div class="books">
+  {%- for book in collections.parshaBooks %}
+  <section class="book">
+    <h2><span>{{ book.name }}</span> <small>{{ book.english }}</small></h2>
+    <ol class="parsha-grid">
+      {%- for p in book.parshas %}
+      <li>{% if p.posts.length %}<a href="{{ p.url }}"><span class="p-name">{{ p.name }}</span><span class="p-count">{{ p.posts.length }}</span></a>{% else %}<span class="empty"><span class="p-name">{{ p.name }}</span></span>{% endif %}</li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
+</div>

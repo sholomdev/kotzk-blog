@@ -1,19 +1,37 @@
 ---
 layout: base.njk
 ---
+{%- set tagInfo = collections.tagList %}
 <article class="entry" data-pagefind-body>
   <header class="entry-header">
-    <p class="entry-meta"><time datetime="{{ page.date | isoDate }}" data-pagefind-sort="date:{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
-    {%- if categories and categories.length %} · {% for c in categories %}<a href="{{ c | categoryUrl }}">{{ c }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    {%- if allCategories and allCategories.length %}
+    <p class="kicker" data-pagefind-ignore>
+      {%- for c in allCategories %}<a href="{{ c | categoryUrl }}" data-pagefind-filter="Category">{{ c }}</a>{% if not loop.last %}<span aria-hidden="true"> · </span>{% endif %}{% endfor %}
+    </p>
+    {%- endif %}
     <h1 class="entry-title">{{ title }}</h1>
+    <p class="entry-meta" data-pagefind-ignore>
+      <time datetime="{{ page.date | isoDate }}" data-pagefind-sort="date:{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+      <span aria-hidden="true">·</span> {{ readingMinutes }} min read
+      {%- for p in parshas %}
+      <span aria-hidden="true">·</span> <a class="parsha-link" href="{{ p | tagUrl }}">Parshas {{ p }}</a>
+      {%- endfor %}
+      <span hidden data-pagefind-filter="Year">{{ page.date | isoDate | truncate(4, true, "") }}</span>
+    </p>
   </header>
+
   <div class="entry-content">
     {{ content | safe }}
   </div>
-  {%- if tags and tags.length %}
-  <footer class="entry-tags" data-pagefind-ignore>
-    <span>Tags:</span>
-    {% for t in tags %}<a href="{{ t | tagUrl }}">{{ t }}</a>{% endfor %}
+
+  {%- set others = allTags | excludeGroups(["Parsha"]) %}
+  {%- if allTags and allTags.length %}
+  <footer class="entry-topics" data-pagefind-ignore>
+    <h2 class="small-head">Filed under</h2>
+    <ul class="chips">
+      {%- for p in parshas %}<li><a class="chip chip-parsha" href="{{ p | tagUrl }}" data-pagefind-filter="Parsha">{{ p }}</a></li>{% endfor %}
+      {%- for t in others %}<li><a class="chip" href="{{ t | tagUrl }}" data-pagefind-filter="Topic">{{ t }}</a></li>{% endfor %}
+    </ul>
   </footer>
   {%- endif %}
 </article>
@@ -32,6 +50,38 @@ layout: base.njk
 {%- endif %}
 
 <p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.</p>
+
+{%- for p in parshas | limit(1) %}
+{%- set pInfo = tagInfo | findByName(p) %}
+{%- if pInfo and pInfo.posts.length > 1 %}
+<section class="more-parsha" data-pagefind-ignore>
+  <h2 class="small-head">More on Parshas {{ p }}</h2>
+  <ul class="mini-list">
+    {%- for post in pInfo.posts %}{% if post.url != page.url %}
+    <li><a href="{{ post.url }}">{{ post.data.title }}</a> <time>{{ post.date | readableDate }}</time></li>
+    {%- endif %}{% endfor %}
+  </ul>
+</section>
+{%- endif %}
+{%- endfor %}
+
+{%- set rel = collections.posts | related(page) %}
+{%- if rel.length %}
+<section class="related" data-pagefind-ignore>
+  <h2 class="small-head">You might also like</h2>
+  <div class="related-grid">
+    {%- asyncEach post in rel %}
+    {%- set img = post.content | firstImage %}
+    <a class="related-card" href="{{ post.url }}">
+      {%- if img %}{% set th = img | thumb(400) %}{% if th %}<img src="{{ th }}" alt="" loading="lazy">{% endif %}{% endif %}
+      <span class="related-kicker">{{ post.data.allCategories | first }}</span>
+      <span class="related-title">{{ post.data.title }}</span>
+      <time>{{ post.date | readableDate }}</time>
+    </a>
+    {%- endeach %}
+  </div>
+</section>
+{%- endif %}
 
 {%- set newer = collections.posts | getPreviousCollectionItem(page) %}
 {%- set older = collections.posts | getNextCollectionItem(page) %}

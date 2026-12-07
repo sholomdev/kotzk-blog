@@ -1,13 +1,11 @@
 ---
-layout: base.njk
+layout: term.njk
 pagination:
   data: collections.tagList
   size: 1
   alias: term
 permalink: "{{ term.url }}"
 eleventyComputed:
-  title: "{{ term.name }}"
+  title: "{% if term.group == 'Parsha' %}Parshas {% endif %}{{ term.name }}"
+  kind: "{% if term.group == 'Parsha' %}Parsha{% else %}Topic · {{ term.group }}{% endif %}"
 ---
-<h1 class="list-title"><small>Tag</small>{{ term.name }}</h1>
-{% set postList = term.posts %}
-{% include "post-list.njk" %}

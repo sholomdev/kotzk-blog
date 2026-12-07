@@ -5,43 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {%- set pageTitle = (title + " – " + site.title) if title else (site.title + " – " + site.tagline) %}
   <title>{{ pageTitle }}</title>
-  <meta name="description" content="{{ (content | excerpt(30)) if title else site.tagline }}">
+  <meta name="description" content="{{ description or ((content | excerpt(30)) if wpId) or site.description }}">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="/feed.xml">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1916" media="(prefers-color-scheme: dark)">
   <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:type" content="{{ 'article' if wpId or allTags else 'website' }}">
   <meta property="og:title" content="{{ title or site.title }}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   {%- set ogImage = image or (content | firstImage) %}
-  {%- if ogImage %}<meta property="og:image" content="{{ site.url if ogImage.startsWith('/') }}{{ ogImage }}">{% endif %}
+  {%- if ogImage %}<meta property="og:image" content="{{ site.url }}{{ ogImage }}">{% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap">
   <link rel="stylesheet" href="/assets/style.css">
+  {%- block head %}{% endblock %}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
-    <div class="wrap">
+    <div class="masthead-inner">
       <a class="brand" href="/">
-        <span class="brand-title">{{ site.title }}</span>
-        <span class="brand-tagline">{{ site.tagline }}</span>
+        <span class="brand-mark" aria-hidden="true">ק</span>
+        <span class="brand-text">
+          <span class="brand-title">{{ site.title }}</span>
+          <span class="brand-tagline">{{ site.tagline }}</span>
+        </span>
       </a>
-      <nav aria-label="Main">
-        <ul>
-          {%- for item in site.nav %}
-          <li><a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
-          {%- endfor %}
-        </ul>
-      </nav>
+      <form class="masthead-search" action="/search/" role="search">
+        <label class="visually-hidden" for="q">Search the blog</label>
+        <input id="q" name="q" type="search" placeholder="Search posts…" autocomplete="off">
+      </form>
     </div>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {%- for item in site.nav %}
+        {%- set active = (page.url == item.url) or (item.url != "/" and page.url.startsWith(item.url)) or (item.match and page.url.startsWith(item.match)) %}
+        <li><a href="{{ item.url }}"{% if active %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
   </header>
-  <main id="main" class="wrap">
+  <main id="main" class="{{ mainClass or 'wrap' }}">
     {{ content | safe }}
   </main>
   <footer class="site-footer">
-    <div class="wrap">
-      <p>© {{ site.author }} · <a href="/feed.xml">RSS</a> · <a href="/index/">All posts</a></p>
+    <div class="footer-inner">
+      <div>
+        <p class="footer-title">{{ site.title }}</p>
+        <p>{{ site.description }}</p>
+      </div>
+      <div>
+        <p class="footer-head">Browse</p>
+        <ul>
+          <li><a href="/parsha/">By parsha</a></li>
+          <li><a href="/topics/">By topic</a></li>
+          <li><a href="/index/">By date</a></li>
+          <li><a href="/search/">Search</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-head">Follow</p>
+        <ul>
+          <li><a href="/feed.xml">RSS feed</a></li>
+          <li><a href="/contact-me/">Contact</a></li>
+          <li><a href="/about/">About the author</a></li>
+        </ul>
+      </div>
     </div>
+    <p class="copyright">© {{ site.author }}</p>
   </footer>
 </body>
 </html>

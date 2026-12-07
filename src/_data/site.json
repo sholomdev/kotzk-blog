@@ -1,16 +1,16 @@
 {
   "title": "Exploring Kotzk",
   "tagline": "Understanding the Kotzker Rebbe",
+  "description": "Torah, Kotzker Chassidus, family history and a personal journal by Avrohom Meir (Mitch) Morgenstern, seventh generation of the Kotzker dynasty.",
   "url": "https://kotzk.com",
   "author": "Avrohom Meir (Mitch) Morgenstern",
   "nav": [
     { "label": "Home", "url": "/" },
-    { "label": "Kotzker Rebbe", "url": "/kotzker-rebbe/" },
-    { "label": "Divrei Torah", "url": "/category/divrei-torah/" },
-    { "label": "Kotzker Stories", "url": "/category/kotzker-rebbe/kotzker-stories/" },
-    { "label": "Index", "url": "/index/" },
+    { "label": "Parsha", "url": "/parsha/" },
+    { "label": "Kotzker Rebbe", "url": "/category/kotzker-rebbe/" },
+    { "label": "Topics", "url": "/topics/", "match": "/tag/" },
+    { "label": "Archive", "url": "/index/" },
     { "label": "About", "url": "/about/" },
-    { "label": "Contact", "url": "/contact-me/" },
-    { "label": "Search", "url": "/search/" }
+    { "label": "Contact", "url": "/contact-me/" }
   ]
 }

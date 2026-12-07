@@ -3,5 +3,9 @@ layout: base.njk
 title: Page not found
 permalink: /404.html
 ---
-<h1 class="list-title">Page not found</h1>
-<p class="lede">That page isn't here. Try the <a href="/search/">search</a> or the <a href="/index/">index of all posts</a>.</p>
+<header class="term-header">
+  <p class="eyebrow">404</p>
+  <h1 class="list-title">Page not found</h1>
+  <p class="lede">That page isn't here. Try searching, or browse by <a href="/parsha/">parsha</a>, <a href="/topics/">topic</a> or <a href="/index/">date</a>.</p>
+</header>
+<form action="/search/" class="masthead-search" role="search"><input name="q" type="search" placeholder="Search posts…" aria-label="Search posts"></form>

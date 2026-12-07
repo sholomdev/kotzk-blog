@@ -1,0 +1,9 @@
+---
+layout: base.njk
+title: Kotzker Rebbe
+permalink: /kotzker-rebbe/
+---
+<h1 class="list-title">The Kotzker Rebbe</h1>
+<p class="lede">Rabbi Menachem Mendel Morgenstern of Kotzk (1787–1859). Posts about the Rebbe, his teachings and stories about him.</p>
+{%- set postList = collections.posts | withTerms(["Kotzker Rebbe", "Kotzker Stories"]) %}
+{% include "post-list.njk" %}

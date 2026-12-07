@@ -1,0 +1,18 @@
+{
+  "name": "kotzk-blog",
+  "version": "1.0.0",
+  "description": "kotzk.com - Exploring Kotzk",
+  "scripts": {
+    "build": "eleventy && pagefind --site _site",
+    "start": "eleventy --serve",
+    "new-post": "node scripts/new-post.mjs",
+    "publish": "node scripts/publish.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "mammoth": "^1.13.1",
+    "pagefind": "^1.6.0"
+  },
+  "private": true
+}

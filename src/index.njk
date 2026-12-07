@@ -1,0 +1,21 @@
+---
+layout: base.njk
+pagination:
+  data: collections.posts
+  size: 10
+  alias: postList
+permalink: "{% if pagination.pageNumber > 0 %}/page/{{ pagination.pageNumber + 1 }}/{% else %}/{% endif %}"
+---
+{%- if pagination.pageNumber == 0 %}
+<section class="intro">
+  <p>Torah thoughts, family history and stories of the Kotzker Rebbe and his descendants, by {{ site.author }}, seventh generation of the Kotzker dynasty.</p>
+</section>
+{%- else %}
+<h1 class="list-title">Page {{ pagination.pageNumber + 1 }}</h1>
+{%- endif %}
+{% include "post-list.njk" %}
+<nav class="pager" aria-label="Pages">
+  {% if pagination.href.next %}<a href="{{ pagination.href.next }}">← Older posts</a>{% else %}<span></span>{% endif %}
+  <span>Page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }}</span>
+  {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}">Newer posts →</a>{% else %}<span></span>{% endif %}
+</nav>

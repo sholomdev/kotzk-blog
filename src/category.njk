@@ -1,0 +1,13 @@
+---
+layout: base.njk
+pagination:
+  data: collections.categoryList
+  size: 1
+  alias: term
+permalink: "{{ term.url }}"
+eleventyComputed:
+  title: "{{ term.name }}"
+---
+<h1 class="list-title"><small>Category</small>{{ term.name }}</h1>
+{% set postList = term.posts %}
+{% include "post-list.njk" %}

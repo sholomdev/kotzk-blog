@@ -1,0 +1,41 @@
+---
+layout: base.njk
+---
+<article class="entry" data-pagefind-body>
+  <header class="entry-header">
+    <p class="entry-meta"><time datetime="{{ page.date | isoDate }}" data-pagefind-sort="date:{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+    {%- if categories and categories.length %} · {% for c in categories %}<a href="{{ c | categoryUrl }}">{{ c }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    <h1 class="entry-title">{{ title }}</h1>
+  </header>
+  <div class="entry-content">
+    {{ content | safe }}
+  </div>
+  {%- if tags and tags.length %}
+  <footer class="entry-tags" data-pagefind-ignore>
+    <span>Tags:</span>
+    {% for t in tags %}<a href="{{ t | tagUrl }}">{{ t }}</a>{% endfor %}
+  </footer>
+  {%- endif %}
+</article>
+
+{%- set thread = comments | commentsFor(wpId) %}
+{%- if thread.length %}
+<section class="comments" data-pagefind-ignore>
+  <h2>{{ thread.length }} comment{% if thread.length != 1 %}s{% endif %}</h2>
+  {%- for c in thread %}
+  <div class="comment{% if c.parent %} reply{% endif %}" id="comment-{{ c.id }}">
+    <p class="comment-meta"><strong>{{ c.author }}</strong> · {{ c.date | readableDate }}</p>
+    <div class="comment-body">{{ c.content | safe }}</div>
+  </div>
+  {%- endfor %}
+</section>
+{%- endif %}
+
+<p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.</p>
+
+{%- set newer = collections.posts | getPreviousCollectionItem(page) %}
+{%- set older = collections.posts | getNextCollectionItem(page) %}
+<nav class="post-nav" aria-label="More posts" data-pagefind-ignore>
+  {% if older %}<a class="older" href="{{ older.url }}"><span>← Older</span>{{ older.data.title }}</a>{% else %}<span></span>{% endif %}
+  {% if newer %}<a class="newer" href="{{ newer.url }}"><span>Newer →</span>{{ newer.data.title }}</a>{% endif %}
+</nav>

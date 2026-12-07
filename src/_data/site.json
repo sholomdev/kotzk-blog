@@ -1,0 +1,16 @@
+{
+  "title": "Exploring Kotzk",
+  "tagline": "Understanding the Kotzker Rebbe",
+  "url": "https://kotzk.com",
+  "author": "Avrohom Meir (Mitch) Morgenstern",
+  "nav": [
+    { "label": "Home", "url": "/" },
+    { "label": "Kotzker Rebbe", "url": "/kotzker-rebbe/" },
+    { "label": "Divrei Torah", "url": "/category/divrei-torah/" },
+    { "label": "Kotzker Stories", "url": "/category/kotzker-rebbe/kotzker-stories/" },
+    { "label": "Index", "url": "/index/" },
+    { "label": "About", "url": "/about/" },
+    { "label": "Contact", "url": "/contact-me/" },
+    { "label": "Search", "url": "/search/" }
+  ]
+}

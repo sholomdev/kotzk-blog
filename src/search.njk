@@ -1,0 +1,15 @@
+---
+layout: base.njk
+title: Search
+permalink: /search/
+---
+<h1 class="list-title">Search</h1>
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet">
+<div id="search"></div>
+<script src="/pagefind/pagefind-ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    new PagefindUI({ element: "#search", showSubResults: true, showImages: false, autofocus: true });
+  });
+</script>
+<noscript>Search needs JavaScript. You can browse the <a href="/index/">index of all posts</a> instead.</noscript>

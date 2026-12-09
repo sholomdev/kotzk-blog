@@ -69,6 +69,9 @@
       <div>
         <p class="footer-head">Follow</p>
         <ul>
+          {%- if site.subscribeUrl %}
+          <li><a href="{{ site.subscribeUrl }}">Get new posts by email</a></li>
+          {%- endif %}
           <li><a href="/feed.xml">RSS feed</a></li>
           <li><a href="/contact-me/">Contact</a></li>
           <li><a href="/about/">About the author</a></li>

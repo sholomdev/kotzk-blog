@@ -102,11 +102,73 @@ So you'll log in to **GoDaddy** (whoever's account owns kotzk.com; possibly your
 
 1. **Email followers.** WordPress.com shows about **70 followers** who get an email for each new post.
    In WordPress go to **Users > Subscribers** (or Jetpack > Subscribers) and **export the list**
-   before you cancel. Then either email them yourself when there's a new post, or sign up for a free
-   RSS-to-email service and give it `https://kotzk.com/feed.xml`; it emails new posts automatically.
+   before you cancel, then follow **"Emailing followers"** below so they keep getting new posts.
 2. In WordPress.com, remove `kotzk.com` from the site's **Domains** (it's a "connected" domain, not
    registered there), then cancel the paid plan. If you'd rather keep the old copy, leave the free site
    at `kotzkblog.wordpress.com` up and set it to private.
+
+## Part 4: Emailing followers (one time, about 30 minutes)
+
+Each time a **new** post is published, GitHub emails it to the subscriber list kept in
+[Brevo](https://www.brevo.com) (free plan: up to 300 emails a day, plenty for ~70 followers). The
+code is `scripts/email-new-posts.mjs`, run by the last step of `.github/workflows/deploy.yml`.
+
+What gets sent:
+- Only posts a push **adds**. Fixing or editing an old post never emails anyone.
+- Only posts dated within the last 30 days, so re-adding an old post doesn't send it.
+- To publish a post *without* emailing it, add `email: false` to its front matter (the lines between `---`).
+- The full post, with images. Videos become a clickable thumbnail. Very long posts (like the Vayishlach
+  transcript) are cut at a paragraph with a "Continue reading on kotzk.com" button, so Gmail doesn't clip them.
+- Every email has an Unsubscribe link; Brevo handles unsubscribes.
+
+Until the settings below exist, the step just prints "Email isn't set up yet" and does nothing.
+
+**1. Brevo account and list**
+1. Sign up at brevo.com (free plan).
+2. **Contacts > Lists > Create a list**, e.g. "kotzk.com followers". Note its **ID** number.
+3. **Contacts > Import contacts**: upload the subscriber CSV exported from WordPress, into that list.
+
+**2. Sender address.** Brevo won't reliably deliver mail "from" a Gmail address, so send from kotzk.com:
+1. **Senders, Domains & Dedicated IPs > Domains > Add a domain**: `kotzk.com`. Brevo shows a few DNS
+   records (TXT/CNAME). Add each one at **GoDaddy > kotzk.com > DNS > Add New Record**, then click
+   **Authenticate** in Brevo (can take up to an hour).
+2. **Senders > Add a sender**, e.g. name "Exploring Kotzk", address `posts@kotzk.com`.
+   kotzk.com has no mailbox, so set **EMAIL_REPLY_TO** (below) to a real address so replies reach someone.
+
+**3. API key.** **SMTP & API > API Keys > Generate a new API key**. Copy it (it's shown once).
+
+**4. Give the settings to GitHub.** On the repository go to **Settings > Secrets and variables > Actions**.
+- **Secrets** tab > **New repository secret**: name `BREVO_API_KEY`, value the key.
+- **Variables** tab > **New repository variable**, one each:
+
+  | Name              | Value                                   |
+  |-------------------|-----------------------------------------|
+  | `BREVO_LIST_ID`   | the list ID number from step 1          |
+  | `EMAIL_FROM`      | `posts@kotzk.com` (the verified sender) |
+  | `EMAIL_FROM_NAME` | `Exploring Kotzk` (optional)            |
+  | `EMAIL_REPLY_TO`  | an address that gets replies (optional) |
+
+**5. Test it** from this folder before the next real post. Set the same values in PowerShell for this window
+(paste the API key yourself), then send a test of an existing post to just yourself:
+
+```powershell
+$env:BREVO_API_KEY = "paste-key-here"; $env:BREVO_LIST_ID = "2"; $env:EMAIL_FROM = "posts@kotzk.com"
+```
+
+```powershell
+node scripts/email-new-posts.mjs --test you@example.com src/posts/2026/2026-12-07-shabbos-parshas-vayishlach.html
+```
+
+To just look at the email without sending anything, use `--dry-run` instead of `--test ...`; it writes
+`email-preview.html` here, which you can open in a browser.
+
+**6. Signup link for new readers.** In Brevo, **Contacts > Forms > Create a subscription form**, pick the same
+list, and finish it; then **Share** it to get its link. Put that link in `src/_data/site.json` as
+`"subscribeUrl"`. The site then shows "Get new posts by email" in the footer and a sign-up line under each post.
+
+**If a send fails**, the "email" step on the run's page under the repository's **Actions** tab turns red
+and shows Brevo's error. The site itself is already live by then. To send that post after fixing the
+problem, run the same command as in step 5 without `--test you@example.com`.
 
 ---
 

@@ -5,3 +5,4 @@ inbox/
 !.claude/skills/
 *.tmp
 ~$*
+email-preview.html

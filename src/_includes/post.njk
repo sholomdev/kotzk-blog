@@ -49,7 +49,7 @@ layout: base.njk
 </section>
 {%- endif %}
 
-<p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.</p>
+<p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.{% if site.subscribeUrl %} Want new posts by email? <a href="{{ site.subscribeUrl }}">Sign up here</a>.{% endif %}</p>
 
 {%- for p in parshas | limit(1) %}
 {%- set pInfo = tagInfo | findByName(p) %}

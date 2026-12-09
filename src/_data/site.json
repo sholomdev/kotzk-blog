@@ -3,6 +3,7 @@
   "tagline": "Understanding the Kotzker Rebbe",
   "description": "Torah, Kotzker Chassidus, family history and a personal journal by Avrohom Meir (Mitch) Morgenstern, seventh generation of the Kotzker dynasty.",
   "url": "https://kotzk.com",
+  "subscribeUrl": "",
   "author": "Avrohom Meir (Mitch) Morgenstern",
   "nav": [
     { "label": "Home", "url": "/" },

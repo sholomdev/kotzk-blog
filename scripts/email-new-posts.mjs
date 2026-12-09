@@ -160,6 +160,17 @@ if (!files.length) {
   else console.log("No new posts in this push; nothing to email.");
   process.exit(0);
 }
+for (const f of files) {
+  if (f.includes("@")) {
+    console.error(`"${f}" looks like an email address. Only --test takes an address: --test ${f} src/posts/...\n` +
+      "(--dry-run takes no address; it just writes email-preview.html.)");
+    process.exit(1);
+  }
+  if (!fs.existsSync(path.resolve(ROOT, f))) {
+    console.error(`No such post file: ${f}\nGive the path to a post, e.g. src/posts/2026/2026-12-07-shabbos-parshas-vayishlach.html`);
+    process.exit(1);
+  }
+}
 
 const live = !opts["dry-run"];
 if (live) {

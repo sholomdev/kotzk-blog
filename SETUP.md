@@ -159,8 +159,14 @@ $env:BREVO_API_KEY = "paste-key-here"; $env:BREVO_LIST_ID = "2"; $env:EMAIL_FROM
 node scripts/email-new-posts.mjs --test you@example.com src/posts/2026/2026-12-07-shabbos-parshas-vayishlach.html
 ```
 
-To just look at the email without sending anything, use `--dry-run` instead of `--test ...`; it writes
-`email-preview.html` here, which you can open in a browser.
+To just look at the email without sending anything (no Brevo settings needed), give `--dry-run` and the
+post, with no email address. It writes `email-preview.html` here, which you can open in a browser:
+
+```powershell
+node scripts/email-new-posts.mjs --dry-run src/posts/2026/2026-12-07-shabbos-parshas-vayishlach.html
+```
+
+**Careful:** with neither `--test` nor `--dry-run`, the command emails the post to the **whole list**.
 
 **6. Signup link for new readers.** In Brevo, **Contacts > Forms > Create a subscription form**, pick the same
 list, and finish it; then **Share** it to get its link. Put that link in `src/_data/site.json` as

@@ -1,22 +1,28 @@
 ---
 layout: base.njk
-mainClass: wide
 title: Torah by Parsha
 description: Every post on the weekly Torah portion, arranged by sefer and parsha.
 permalink: /parsha/
 ---
-<header class="term-header">
-  <p class="eyebrow">Weekly Parsha</p>
+<header class="list-header">
   <h1 class="list-title">Torah by parsha</h1>
-  <p class="lede">Every post on the weekly Torah portion, in order through the five books. Parshas with no posts yet are greyed out.</p>
 </header>
 <div class="books">
   {%- for book in collections.parshaBooks %}
-  <section class="book">
-    <h2><span>{{ book.name }}</span> <small>{{ book.english }}</small></h2>
-    <ol class="parsha-grid">
+  <section class="book" id="{{ book.name | slugify }}" aria-labelledby="book-{{ book.name | slugify }}">
+    <h2 class="book-head" id="book-{{ book.name | slugify }}">
+      <span class="book-heb" lang="he" dir="rtl">{{ hebrew.books[book.name] }}</span>
+      <span class="book-eng">{{ book.name }}, <i>{{ book.english }}</i></span>
+    </h2>
+    <ol class="parsha-list">
       {%- for p in book.parshas %}
-      <li>{% if p.posts.length %}<a href="{{ p.url }}"><span class="p-name">{{ p.name }}</span><span class="p-count">{{ p.posts.length }}</span></a>{% else %}<span class="empty"><span class="p-name">{{ p.name }}</span></span>{% endif %}</li>
+      <li{% if not p.posts.length %} class="empty"{% endif %}>
+        {%- if p.posts.length %}
+        <a href="{{ p.url }}"><span class="p-eng">{{ p.name }} <span class="p-count"><span class="visually-hidden">(</span>{{ p.posts.length }}<span class="visually-hidden"> post{% if p.posts.length != 1 %}s{% endif %})</span></span></span><span class="p-heb" lang="he" dir="rtl">{{ hebrew.parshas[p.name] }}</span></a>
+        {%- else %}
+        <span class="p-link"><span class="p-eng">{{ p.name }}<span class="visually-hidden"> (no posts yet)</span></span><span class="p-heb" lang="he" dir="rtl">{{ hebrew.parshas[p.name] }}</span></span>
+        {%- endif %}
+      </li>
       {%- endfor %}
     </ol>
   </section>

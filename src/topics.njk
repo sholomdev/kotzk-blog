@@ -1,35 +1,32 @@
 ---
 layout: base.njk
-mainClass: wide
 title: Topics
 description: Browse every post by category, person, place, shul or subject.
 permalink: /topics/
 ---
-<header class="term-header">
-  <p class="eyebrow">Browse</p>
+<header class="list-header">
   <h1 class="list-title">Topics</h1>
-  <p class="lede">Every post is filed under one or more categories, and tagged with the people, places and subjects it talks about. For the weekly Torah portion, see <a href="/parsha/">Torah by parsha</a>.</p>
+  <p class="lede">Every post is filed under one or more subjects, and indexed by the people, places and ideas it discusses. For the weekly Torah portion, see <a href="/parsha/">Torah by parsha</a>.</p>
 </header>
 
-<h2 class="section-head">Categories</h2>
-<div class="browse-grid">
-  {%- for c in collections.categoryList %}
-  <a class="browse-card" href="{{ c.url }}">
-    <span class="browse-name">{{ c.name }}</span>
-    <span class="browse-desc">{{ c.description }}</span>
-    <span class="browse-count">{{ c.posts.length }} posts</span>
-  </a>
-  {%- endfor %}
-</div>
-
-{%- for group in topicGroups %}
-{%- set items = collections.tagList | byGroup(group) | sortByCount %}
-{%- if items.length %}
-<section class="topic-group" id="{{ group | slugify }}">
-  <h2 class="section-head">{{ group }}</h2>
-  <ul class="chips chips-lg">
-    {%- for t in items %}<li><a class="chip" href="{{ t.url }}">{{ t.name }} <span>{{ t.posts.length }}</span></a></li>{% endfor %}
-  </ul>
+<section class="index-section" aria-labelledby="subjects">
+  <h2 class="section-head" id="subjects">Subjects</h2>
+  {%- set withDescriptions = true %}
+  {% include "subject-tiles.njk" %}
 </section>
-{%- endif %}
-{%- endfor %}
+
+<section class="index-section" aria-labelledby="index-head">
+  <h2 class="section-head" id="index-head">Index</h2>
+  <p class="list-note">The number after each entry is how many posts mention it.</p>
+  {%- for group in topicGroups %}
+  {%- set items = collections.tagList | byGroup(group) %}
+  {%- if items.length %}
+  <section class="index-group" id="{{ group | slugify }}">
+    <h3>{{ group }}</h3>
+    <ul class="index-entries">
+      {%- for t in items %}<li><a href="{{ t.url }}">{{ t.name }}</a> <span class="count">{{ t.posts.length }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+</section>

@@ -8,9 +8,9 @@ permalink: "{{ mo.url }}"
 eleventyComputed:
   title: "{{ mo.month | monthName }} {{ mo.year }}"
 ---
-<header class="term-header">
-  <p class="eyebrow"><a href="/index/">Archive</a> · <a href="/{{ mo.year }}/">{{ mo.year }}</a></p>
+<header class="list-header">
   <h1 class="list-title">{{ mo.month | monthName }} {{ mo.year }}</h1>
+  <p class="list-note">{{ mo.posts.length }} post{% if mo.posts.length != 1 %}s{% endif %}. See all of <a href="/{{ mo.year }}/">{{ mo.year }}</a> or <a href="/index/">every year</a>.</p>
 </header>
 {%- set postList = mo.posts %}
 {% include "post-list.njk" %}

@@ -2,90 +2,93 @@
 layout: base.njk
 ---
 {%- set tagInfo = collections.tagList %}
-<article class="entry" data-pagefind-body>
-  <header class="entry-header">
-    {%- if allCategories and allCategories.length %}
-    <p class="kicker" data-pagefind-ignore>
-      {%- for c in allCategories %}<a href="{{ c | categoryUrl }}" data-pagefind-filter="Category">{{ c }}</a>{% if not loop.last %}<span aria-hidden="true"> · </span>{% endif %}{% endfor %}
-    </p>
+{%- set heb = parshas | hebrewParsha %}
+{#- The banner picture: front matter `hero: /images/…` or `image:`, else the post's first picture.
+    `hero: false` leaves the banner off. #}
+{%- set heroSrc = null %}
+{%- if hero !== false %}{% set heroSrc = (hero if (hero and hero !== true) else null) or image or (page | postImage) %}{% endif %}
+{%- set heroUrl = null %}{% if heroSrc %}{% set heroUrl = heroSrc | thumb(1600) %}{% endif %}
+{%- set shortTitle = title | length <= 36 %}
+<article class="entry{% if heb %} has-parsha{% endif %}{% if heroUrl %} has-hero{% elif heb and shortTitle %} is-paired{% endif %}" data-pagefind-body>
+  <header class="entry-header{% if heroUrl %} entry-hero{% if heb and shortTitle %} hero-paired{% endif %}{% endif %}">
+    {%- if heroUrl %}<img class="hero-image" src="{{ heroUrl }}" alt="" fetchpriority="high">{% endif %}
+    {%- if heb %}
+    <a class="parsha-mark{% if heb.length > 7 %} is-long{% endif %}" href="{{ parshas[0] | tagUrl }}" data-pagefind-ignore><span lang="he" dir="rtl">{{ heb }}</span><span class="visually-hidden"> (all posts on Parshas {{ parshas[0] }})</span></a>
     {%- endif %}
     <h1 class="entry-title">{{ title }}</h1>
-    <p class="entry-meta" data-pagefind-ignore>
-      <time datetime="{{ page.date | isoDate }}" data-pagefind-sort="date:{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
-      <span aria-hidden="true">·</span> {{ readingMinutes }} min read
-      {%- for p in parshas %}
-      <span aria-hidden="true">·</span> <a class="parsha-link" href="{{ p | tagUrl }}">Parshas {{ p }}</a>
-      {%- endfor %}
-      <span hidden data-pagefind-filter="Year">{{ page.date | isoDate | truncate(4, true, "") }}</span>
-    </p>
   </header>
 
+  <div class="entry-meta" data-pagefind-ignore>
+    <p class="meta-date">
+      <time datetime="{{ page.date | isoDate }}" data-pagefind-sort="date:{{ page.date | isoDate }}">{{ page.date | readableDate }}</time>
+      <span class="meta-heb-date">{{ page.date | hebrewDate }}</span>
+    </p>
+    <p>{{ readingMinutes }} minute read</p>
+    {%- if allCategories and allCategories.length %}
+    <p class="meta-cats">{% for c in allCategories %}<span><a href="{{ c | categoryUrl }}" data-pagefind-filter="Category">{{ c }}</a></span>{% endfor %}</p>
+    {%- endif %}
+    <span hidden data-pagefind-filter="Year">{{ page.date | isoDate | truncate(4, true, "") }}</span>
+  </div>
+
   <div class="entry-content">
-    {{ content | safe }}
+    {{ content | withoutLeadImage(heroSrc) | safe }}
   </div>
 
   {%- set others = allTags | excludeGroups(["Parsha"]) %}
   {%- if allTags and allTags.length %}
   <footer class="entry-topics" data-pagefind-ignore>
-    <h2 class="small-head">Filed under</h2>
-    <ul class="chips">
-      {%- for p in parshas %}<li><a class="chip chip-parsha" href="{{ p | tagUrl }}" data-pagefind-filter="Parsha">{{ p }}</a></li>{% endfor %}
-      {%- for t in others %}<li><a class="chip" href="{{ t | tagUrl }}" data-pagefind-filter="Topic">{{ t }}</a></li>{% endfor %}
+    <h2>Topics in this post</h2>
+    <ul class="inline-list">
+      {%- for p in parshas %}<li><a href="{{ p | tagUrl }}" data-pagefind-filter="Parsha">Parshas {{ p }}</a></li>{% endfor %}
+      {%- for t in others %}<li><a href="{{ t | tagUrl }}" data-pagefind-filter="Topic">{{ t }}</a></li>{% endfor %}
     </ul>
   </footer>
   {%- endif %}
 </article>
 
+<div class="after-entry">
 {%- set thread = comments | commentsFor(wpId) %}
 {%- if thread.length %}
 <section class="comments" data-pagefind-ignore>
   <h2>{{ thread.length }} comment{% if thread.length != 1 %}s{% endif %}</h2>
   {%- for c in thread %}
   <div class="comment{% if c.parent %} reply{% endif %}" id="comment-{{ c.id }}">
-    <p class="comment-meta"><strong>{{ c.author }}</strong> · {{ c.date | readableDate }}</p>
+    <p class="comment-meta"><strong>{{ c.author }}</strong>, {{ c.date | readableDate }}</p>
     <div class="comment-body">{{ c.content | safe }}</div>
   </div>
   {%- endfor %}
 </section>
 {%- endif %}
 
-<p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.{% if site.subscribeUrl %} Want new posts by email? <a href="{{ site.subscribeUrl }}">Sign up here</a>.{% endif %}</p>
+<p class="respond" data-pagefind-ignore>Questions or comments? <a href="/contact-me/">Get in touch</a>.{% if site.subscribeUrl %} To get new posts by email, <a href="{{ site.subscribeUrl }}">sign up here</a>.{% endif %}</p>
 
-{%- for p in parshas | limit(1) %}
-{%- set pInfo = tagInfo | findByName(p) %}
-{%- if pInfo and pInfo.posts.length > 1 %}
-<section class="more-parsha" data-pagefind-ignore>
-  <h2 class="small-head">More on Parshas {{ p }}</h2>
-  <ul class="mini-list">
-    {%- for post in pInfo.posts %}{% if post.url != page.url %}
-    <li><a href="{{ post.url }}">{{ post.data.title }}</a> <time>{{ post.date | readableDate }}</time></li>
-    {%- endif %}{% endfor %}
-  </ul>
+{#- The lists below render asynchronously (picture thumbnails), so they sit in
+    `ifAsync` blocks: a plain `if` or `for` around an include drops its output. #}
+{%- set p = parshas[0] if parshas.length else null %}
+{%- set pInfo = (tagInfo | findByName(p)) if p else null %}
+{%- ifAsync pInfo and pInfo.posts.length > 1 %}
+<section class="more" data-pagefind-ignore>
+  <h2>More on Parshas {{ p }}</h2>
+  {%- set postList = pInfo.posts | without([page]) %}{% set compact = true %}{% set hideParsha = true %}{% set itemHeading = "h3" %}
+  {% include "post-list.njk" %}
 </section>
 {%- endif %}
-{%- endfor %}
 
-{%- set rel = collections.posts | related(page) %}
-{%- if rel.length %}
-<section class="related" data-pagefind-ignore>
-  <h2 class="small-head">You might also like</h2>
-  <div class="related-grid">
-    {%- asyncEach post in rel %}
-    {%- set img = post.content | firstImage %}
-    <a class="related-card" href="{{ post.url }}">
-      {%- if img %}{% set th = img | thumb(400) %}{% if th %}<img src="{{ th }}" alt="" loading="lazy">{% endif %}{% endif %}
-      <span class="related-kicker">{{ post.data.allCategories | first }}</span>
-      <span class="related-title">{{ post.data.title }}</span>
-      <time>{{ post.date | readableDate }}</time>
-    </a>
-    {%- endeach %}
-  </div>
+{%- set shown = [] %}
+{%- if parshas.length %}{% set pFirst = tagInfo | findByName(parshas[0]) %}{% if pFirst %}{% set shown = pFirst.posts %}{% endif %}{% endif %}
+{%- set rel = collections.posts | related(page, 12) | without(shown) | limit(4) %}
+{%- ifAsync rel.length %}
+<section class="more" data-pagefind-ignore>
+  <h2>Related posts</h2>
+  {%- set postList = rel %}{% set compact = false %}{% set hideParsha = false %}{% set noSummary = true %}{% set itemHeading = "h3" %}
+  {% include "post-list.njk" %}
 </section>
 {%- endif %}
 
 {%- set newer = collections.posts | getPreviousCollectionItem(page) %}
 {%- set older = collections.posts | getNextCollectionItem(page) %}
-<nav class="post-nav" aria-label="More posts" data-pagefind-ignore>
-  {% if older %}<a class="older" href="{{ older.url }}"><span>← Older</span>{{ older.data.title }}</a>{% else %}<span></span>{% endif %}
-  {% if newer %}<a class="newer" href="{{ newer.url }}"><span>Newer →</span>{{ newer.data.title }}</a>{% endif %}
+<nav class="post-nav" aria-label="Older and newer posts" data-pagefind-ignore>
+  {% if older %}<a class="older" href="{{ older.url }}"><span>Older post</span>{{ older.data.title }}</a>{% else %}<span></span>{% endif %}
+  {% if newer %}<a class="newer" href="{{ newer.url }}"><span>Newer post</span>{{ newer.data.title }}</a>{% endif %}
 </nav>
+</div>

@@ -35,10 +35,33 @@ export default function (eleventyConfig) {
   const posts = (api) => api.getFilteredByGlob(POSTS).sort(byDate);
   eleventyConfig.addCollection("posts", posts);
 
+  // Each category also gets a picture: the first image of its newest post that has
+  // one (photographs and paintings before scanned pages), never the same one twice.
+  // Read from the source file, not the rendered content: a post's page can't use
+  // other posts' content while they are still being rendered.
+  const imageCache = new Map();
+  const firstImageInFile = (file) => {
+    if (!file || !fs.existsSync(file)) return null;
+    const mtime = fs.statSync(file).mtimeMs;
+    const hit = imageCache.get(file);
+    if (hit && hit.mtime === mtime) return hit.image;
+    const raw = fs.readFileSync(file, "utf8");
+    const image = raw.match(/<img[^>]+src="(\/images\/[^"]+\.(?:jpe?g|png|webp|gif))"/i)?.[1] || null;
+    imageCache.set(file, { mtime, image });
+    return image;
+  };
+  eleventyConfig.addFilter("postImage", (post) => firstImageInFile(post?.inputPath));
   eleventyConfig.addCollection("categoryList", (api) => {
     const found = groupBy(posts(api), "allCategories", categoryUrl);
+    const used = new Set();
     return CATEGORIES.map((c) => ({ ...c, url: categoryUrl(c.name), posts: [], ...found.find((f) => f.name === c.name) }))
-      .filter((c) => c.posts.length);
+      .filter((c) => c.posts.length)
+      .map((c) => {
+        const images = c.posts.map((p) => firstImageInFile(p.inputPath)).filter((i) => i && !used.has(i));
+        const image = images.find((i) => /\.jpe?g$/i.test(i)) || images[0] || null;
+        if (image) used.add(image);
+        return { ...c, image };
+      });
   });
 
   eleventyConfig.addCollection("tagList", (api) =>
@@ -99,6 +122,24 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("topicGroup", topicGroup);
   eleventyConfig.addFilter("readableDate", fmt({ dateStyle: "long" }));
   eleventyConfig.addFilter("shortDate", fmt({ month: "short", day: "numeric" }));
+  eleventyConfig.addFilter("listDate", fmt({ month: "short", day: "numeric", year: "numeric" }));
+  // "18 Kislev 5787", spelled the way the blog spells the months.
+  const hebMonths = { Tishri: "Tishrei", Heshvan: "Cheshvan", Tevet: "Teves", Tamuz: "Tammuz" };
+  const hebFmt = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric", timeZone: TZ });
+  eleventyConfig.addFilter("hebrewDate", (d) =>
+    hebFmt.formatToParts(new Date(d)).map((p) => (p.type === "month" ? hebMonths[p.value] || p.value : p.value)).join(""));
+
+  // A post's parsha in Hebrew. Parshas that are read together ("Tazria-Metzora")
+  // are joined with a maqaf; otherwise only the first is shown.
+  const HEBREW = JSON.parse(fs.readFileSync("src/_data/hebrew.json", "utf8"));
+  const DOUBLES = [["Vayakhel", "Pekudei"], ["Tazria", "Metzora"], ["Acharei Mos", "Kedoshim"],
+    ["Behar", "Bechukosai"], ["Chukas", "Balak"], ["Matos", "Masei"], ["Nitzavim", "Vayeilech"]];
+  eleventyConfig.addFilter("hebrewParsha", (names) => {
+    const list = (names || []).filter((n) => HEBREW.parshas[n]);
+    if (!list.length) return "";
+    const pair = DOUBLES.find(([a, b]) => list.includes(a) && list.includes(b));
+    return pair ? pair.map((n) => HEBREW.parshas[n]).join("־") : HEBREW.parshas[list[0]];
+  });
   eleventyConfig.addFilter("monthName", (m) => new Date(2000, Number(m) - 1, 1).toLocaleString("en-US", { month: "long" }));
   eleventyConfig.addFilter("isoDate", (d) => new Date(d).toISOString());
   eleventyConfig.addFilter("rfcDate", (d) => new Date(d).toUTCString());
@@ -107,6 +148,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("byGroup", (tags, group) => (tags || []).filter((t) => t.group === group));
   eleventyConfig.addFilter("sortByCount", (tags) => [...(tags || [])].sort((a, b) => b.posts.length - a.posts.length));
   eleventyConfig.addFilter("findByName", (list, name) => (list || []).find((x) => x.name === name));
+  eleventyConfig.addFilter("without", (list, other) => (list || []).filter((p) => !(other || []).some((o) => o.url === p.url)));
   // Topics that appear most often alongside this one (for "Often together with").
   eleventyConfig.addFilter("coTags", (posts, self, n = 12) => {
     const counts = new Map();
@@ -118,8 +160,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("excludeGroups", (tags, groups) => (tags || []).filter((t) => !groups.includes(topicGroup(t))));
 
   eleventyConfig.addFilter("excerpt", (html, words = 45) => {
-    const text = String(html || "")
-      .replace(/<(script|style|figure|table|iframe|h[1-6])[\s\S]*?<\/\1>/gi, " ")
+    // Whole paragraphs, until there is enough to read; a long first paragraph is cut.
+    const clean = (s) => s
       .replace(/<[^>]+>/g, " ")
       .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
       .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
@@ -127,8 +169,55 @@ export default function (eleventyConfig) {
         ({ nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", rsquo: "’", lsquo: "‘",
            rdquo: "”", ldquo: "“", ndash: "–", mdash: "—", hellip: "…" })[e])
       .replace(/\s+/g, " ").trim();
+    const paras = String(html || "")
+      .replace(/<(script|style|figure|table|iframe|h[1-6])[\s\S]*?<\/\1>/gi, " ")
+      .split(/<\/(?:p|li|blockquote|div)>/i)
+      .map(clean).filter(Boolean);
+    const picked = [];
+    let count = 0;
+    for (const p of paras) {
+      if (count >= words * 0.5) break;
+      picked.push(p);
+      count += p.split(" ").length;
+    }
+    const text = picked.join(" ");
     const w = text.split(" ");
-    return w.length > words ? w.slice(0, words).join(" ") + " …" : text;
+    if (w.length <= words) return text;
+    const cut = w.slice(0, words).join(" ");
+    // End on a full sentence when one finishes late enough in the cut.
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+    return end > cut.length * 0.55 ? cut.slice(0, end + 1) : cut + " …";
+  });
+
+  // Paragraphs that are mostly Hebrew are marked right-to-left, so they can be
+  // set in the Hebrew face and aligned to the right.
+  const HEB = /[א-ת]/g;
+  const LAT = /[A-Za-z]/g;
+  eleventyConfig.addTransform("hebrewParagraphs", function (content) {
+    const input = (this.page?.inputPath || "").replace(/\\/g, "/");
+    if (!/\/src\/(posts|pages)\//.test(input) || !String(this.page.outputPath || "").endsWith(".html")) return content;
+    return content.replace(/<(p|li|h[2-4]|figcaption|td)(\s[^>]*)?>([\s\S]*?)<\/\1>/g, (whole, tag, attrs = "", inner) => {
+      if (/\s(dir|lang)=/.test(attrs)) return whole;
+      const text = inner.replace(/<[^>]+>/g, "").replace(/&[#\w]+;/g, "");
+      const heb = (text.match(HEB) || []).length;
+      const lat = (text.match(LAT) || []).length;
+      if (heb < 3 || heb < (heb + lat) * 0.6) return whole;
+      return `<${tag}${attrs} dir="rtl" lang="he">${inner}</${tag}>`;
+    });
+  });
+
+  // When a post opens with the picture its banner shows, drop that picture from the
+  // text but keep its caption, which becomes the banner's credit line.
+  eleventyConfig.addFilter("withoutLeadImage", (html, src) => {
+    html = String(html || "");
+    if (!src) return html;
+    const esc = src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const img = `<img[^>]*src="${esc}"[^>]*>`;
+    const fig = html.match(new RegExp(`^\\s*<figure[^>]*>\\s*(?:<a[^>]*>\\s*)?${img}\\s*(?:</a>\\s*)?(?:<figcaption[^>]*>([\\s\\S]*?)</figcaption>\\s*)?</figure>`));
+    if (fig) return (fig[1] ? `<p class="hero-credit">${fig[1]}</p>` : "") + html.slice(fig[0].length);
+    const para = html.match(new RegExp(`^\\s*<p[^>]*>\\s*(?:<a[^>]*>\\s*)?${img}\\s*(?:</a>\\s*)?</p>`));
+    if (para) return html.slice(para[0].length);
+    return html;
   });
 
   eleventyConfig.addFilter("firstImage", (html) => {

@@ -1,63 +1,73 @@
 ---
 layout: base.njk
-mainClass: wide
 pagination:
   data: collections.posts
-  size: 12
+  size: 13
   alias: pagePosts
 permalink: "{% if pagination.pageNumber > 0 %}/page/{{ pagination.pageNumber + 1 }}/{% else %}/{% endif %}"
 ---
 {%- if pagination.pageNumber == 0 %}
 {%- set lead = pagePosts[0] %}
-<section class="hero">
-  <div class="hero-text">
-    <p class="eyebrow">Latest post · {{ lead.date | readableDate }}</p>
-    <h1><a href="{{ lead.url }}">{{ lead.data.title }}</a></h1>
-    <p class="summary">{{ lead.content | excerpt(70) }}</p>
-    <p><a class="button" href="{{ lead.url }}">Read the post</a>
-    {%- for p in lead.data.parshas %} <a class="chip chip-parsha" href="{{ p | tagUrl }}">Parshas {{ p }}</a>{% endfor %}</p>
-  </div>
-  <aside class="hero-aside">
-    <p class="aside-head">About this blog</p>
-    <p>{{ site.description }}</p>
-    <p class="aside-stats"><strong>{{ collections.posts.length }}</strong> posts since 2011 · <a href="/about/">About the author</a></p>
-  </aside>
-</section>
-
-<section class="browse">
-  <h2 class="section-head">Browse the blog</h2>
-  <div class="browse-grid">
-    {%- for c in collections.categoryList %}
-    <a class="browse-card" href="{{ c.url }}">
-      <span class="browse-name">{{ c.name }}</span>
-      <span class="browse-desc">{{ c.description }}</span>
-      <span class="browse-count">{{ c.posts.length }} posts</span>
-    </a>
-    {%- endfor %}
+{%- set heb = lead.data.parshas | hebrewParsha %}
+{%- set leadImg = lead | postImage %}
+{%- set leadTh = null %}{% if leadImg %}{% set leadTh = leadImg | thumb(1200) %}{% endif %}
+<section class="lead{% if leadTh %} has-image{% elif heb and lead.data.title | length <= 36 %} is-paired{% endif %}" aria-labelledby="lead-title">
+  {%- if leadTh %}
+  <a class="lead-image" href="{{ lead.url }}" tabindex="-1" aria-hidden="true"><img src="{{ leadTh }}" alt="" fetchpriority="high"></a>
+  {%- endif %}
+  <div class="lead-text">
+    {%- if heb %}
+    <a class="parsha-mark{% if heb.length > 7 %} is-long{% endif %}" href="{{ lead.data.parshas[0] | tagUrl }}"><span lang="he" dir="rtl">{{ heb }}</span><span class="visually-hidden"> (all posts on Parshas {{ lead.data.parshas[0] }})</span></a>
+    {%- endif %}
+    <h1 class="lead-title" id="lead-title"><a href="{{ lead.url }}">{{ lead.data.title }}</a></h1>
+    <p class="lead-meta">The newest post, from <time datetime="{{ lead.date | isoDate }}">{{ lead.date | readableDate }}</time> ({{ lead.date | hebrewDate }})</p>
+    <p class="lead-summary">{{ lead.content | excerpt(50) }}</p>
+    <p class="lead-action"><a class="button" href="{{ lead.url }}">Read the post</a></p>
   </div>
 </section>
 
-<section class="parsha-strip">
-  <h2 class="section-head">Torah by parsha <a class="see-all" href="/parsha/">All parshas →</a></h2>
-  <div class="book-row">
+<section class="home-section" aria-labelledby="recent-head">
+  <div class="section-bar">
+    <h2 class="section-head" id="recent-head">Recent posts</h2>
+    {%- if site.subscribeUrl %}<a class="button button-quiet" href="{{ site.subscribeUrl }}">Get new posts by email</a>{% endif %}
+  </div>
+  {%- set postList = pagePosts.slice(1) %}{% set itemHeading = "h3" %}
+  {% include "post-list.njk" %}
+  <p class="section-more">{% if pagination.href.next %}<a href="{{ pagination.href.next }}">Older posts</a>{% endif %} <a href="/index/">All {{ collections.posts.length }} posts by date</a></p>
+</section>
+
+<section class="home-section" aria-labelledby="subjects-head">
+  <div class="section-bar">
+    <h2 class="section-head" id="subjects-head">Browse by subject</h2>
+    <a class="section-link" href="/topics/">All topics, people and places</a>
+  </div>
+  {% include "subject-tiles.njk" %}
+</section>
+
+<section class="home-section" aria-labelledby="parsha-head">
+  <div class="section-bar">
+    <h2 class="section-head" id="parsha-head">Browse by parsha</h2>
+    <a class="section-link" href="/parsha/">All 54 parshas</a>
+  </div>
+  <div class="strip-books">
     {%- for book in collections.parshaBooks %}
-    <div class="book-col">
-      <p class="book-name">{{ book.name }}</p>
-      <p class="book-parshas">{% for p in book.parshas %}{% if p.posts.length %}<a href="{{ p.url }}">{{ p.name }}</a>{% endif %}{% endfor %}</p>
+    <div class="strip-book">
+      <a class="strip-heb" href="/parsha/#{{ book.name | slugify }}" lang="he" dir="rtl">{{ hebrew.books[book.name] }}</a>
+      <p class="strip-eng">{{ book.name }}, <i>{{ book.english }}</i></p>
+      <ul class="strip-parshas">{% for p in book.parshas %}{% if p.posts.length %}<li><a href="{{ p.url }}">{{ p.name }}</a></li>{% endif %}{% endfor %}</ul>
     </div>
     {%- endfor %}
   </div>
 </section>
-
-<h2 class="section-head">Recent posts</h2>
-{%- set postList = pagePosts.slice(1) %}
 {%- else %}
-<h1 class="list-title"><small>All posts</small>Page {{ pagination.pageNumber + 1 }}</h1>
+<header class="list-header">
+  <h1 class="list-title">All posts, page {{ pagination.pageNumber + 1 }}</h1>
+  <p class="list-note">{{ pagination.pages.length }} pages, newest first. Or see <a href="/index/">every post by date</a>.</p>
+</header>
 {%- set postList = pagePosts %}
-{%- endif %}
 {% include "post-list.njk" %}
 <nav class="pager" aria-label="Pages">
-  {% if pagination.href.next %}<a href="{{ pagination.href.next }}">← Older posts</a>{% else %}<span></span>{% endif %}
-  <span>Page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }}</span>
-  {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}">Newer posts →</a>{% else %}<span></span>{% endif %}
+  {% if pagination.href.previous %}<a href="{{ pagination.href.previous }}">Newer posts</a>{% else %}<span></span>{% endif %}
+  {% if pagination.href.next %}<a href="{{ pagination.href.next }}">Older posts</a>{% endif %}
 </nav>
+{%- endif %}

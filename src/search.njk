@@ -3,10 +3,9 @@ layout: base.njk
 title: Search
 permalink: /search/
 ---
-<header class="term-header">
-  <p class="eyebrow">Search</p>
+<header class="list-header">
   <h1 class="list-title">Search the blog</h1>
-  <p class="lede">Search all {{ collections.posts.length }} posts. Use the filters to narrow by category, parsha, topic or year.</p>
+  <p class="lede">Search all {{ collections.posts.length }} posts, then narrow the results by subject, parsha, topic or year.</p>
 </header>
 <link href="/pagefind/pagefind-ui.css" rel="stylesheet">
 <div id="search"></div>
@@ -15,8 +14,9 @@ permalink: /search/
   window.addEventListener("DOMContentLoaded", () => {
     const ui = new PagefindUI({
       element: "#search", showSubResults: true, showImages: false, autofocus: true,
-      openFilters: ["Category"],
-      translations: { placeholder: "Search posts, people, places…" },
+      // On a narrow screen every filter starts closed, so the results come first.
+      openFilters: matchMedia("(min-width: 42rem)").matches ? ["Category"] : [],
+      translations: { placeholder: "Search posts, people, places…", filters_label: "Narrow the results by" },
     });
     const q = new URLSearchParams(location.search).get("q");
     if (q) ui.triggerSearch(q);

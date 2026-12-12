@@ -3,9 +3,12 @@ layout: base.njk
 title: Page not found
 permalink: /404.html
 ---
-<header class="term-header">
-  <p class="eyebrow">404</p>
-  <h1 class="list-title">Page not found</h1>
-  <p class="lede">That page isn't here. Try searching, or browse by <a href="/parsha/">parsha</a>, <a href="/topics/">topic</a> or <a href="/index/">date</a>.</p>
+<header class="list-header">
+  <h1 class="list-title">This page isn't here</h1>
+  <p class="lede">It may have moved when the blog left WordPress. Search for it, or browse by <a href="/parsha/">parsha</a>, <a href="/topics/">topic</a> or <a href="/index/">date</a>.</p>
 </header>
-<form action="/search/" class="masthead-search" role="search"><input name="q" type="search" placeholder="Search posts…" aria-label="Search posts"></form>
+<form action="/search/" class="big-search" role="search">
+  <label for="q404" class="visually-hidden">Search the blog</label>
+  <input id="q404" name="q" type="search" placeholder="Search the blog">
+  <button class="button" type="submit">Search</button>
+</form>

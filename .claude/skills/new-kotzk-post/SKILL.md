@@ -88,6 +88,11 @@ Rules:
   <figure><img loading="lazy" src="/images/YYYY/MM/<file>" alt="<what it shows>" />
   <figcaption>Gustave Doré, <em>Jacob Wrestling with the Angel</em> (1855). Public domain, via Wikimedia Commons.</figcaption></figure>
   ```
+- The post's first picture also becomes the banner across the top of the post, under a dark blue wash with
+  the title over it, so a wide painting or photo makes the best first picture. To use a different one, add
+  `image: "/images/YYYY/MM/<file>"` to the front matter (it is also the picture shown when the post is shared);
+  `hero: false` turns the banner off. If the post opens with the banner's picture, it is left out of the text
+  and its caption becomes the credit line under the banner.
 
 ## 5. Check
 

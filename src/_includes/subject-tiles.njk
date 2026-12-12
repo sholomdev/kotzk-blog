@@ -1,0 +1,13 @@
+{#- The blog's subjects as picture tiles. Set `withDescriptions = true` to show each description. #}
+<ul class="subject-tiles{% if withDescriptions %} with-descriptions{% endif %}">
+  {%- asyncEach c in collections.categoryList %}
+  {%- set th = null %}{% if c.image %}{% set th = c.image | thumb(480) %}{% set th2 = c.image | thumb(280) %}{% endif %}
+  <li>
+    <a class="subject-tile" href="{{ c.url }}">
+      {%- if th %}<img src="{{ th }}" srcset="{{ th2 }} 280w, {{ th }} 480w" sizes="(max-width: 40rem) 45vw, 15rem" alt="" loading="lazy">{% endif %}
+      <span class="subject-label"><span class="subject-name">{{ c.name }}</span><span class="subject-count">{{ c.posts.length }} posts</span></span>
+    </a>
+    {%- if withDescriptions %}<p class="subject-desc">{{ c.description }}</p>{% endif %}
+  </li>
+  {%- endeach %}
+</ul>

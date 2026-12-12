@@ -1,22 +1,40 @@
-{#- Expects `postList`. Set `compact = true` for a denser list. #}
-<ol class="post-list{% if compact %} compact{% endif %}">
+{#- Expects `postList`.
+    Without `compact`: a grid of pictures with titles (and summaries unless `noSummary`).
+    With `compact`: rows with a small picture, for long lists.
+    `itemHeading` sets the heading level of each title (default h2).
+    `hideParsha` leaves out the Hebrew parsha name, for lists that are all one parsha. #}
+{%- set hl = itemHeading or "h2" %}
+{%- if compact %}
+<ol class="rows">
 {%- asyncEach post in postList %}
-  {%- set img = post.content | firstImage %}
-  {%- set th = null %}{% if img %}{% set th = img | thumb(480) %}{% endif %}
-  <li class="post-card{% if th %} has-thumb{% endif %}">
-    <div class="post-card-text">
-      <p class="entry-meta">
-        <time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate }}</time>
-        {%- if post.data.allCategories.length %} <span aria-hidden="true">·</span> {{ post.data.allCategories | first }}{% endif %}
-        <span aria-hidden="true">·</span> {{ post.data.readingMinutes }} min
-      </p>
-      <h2><a href="{{ post.url }}">{{ post.data.title }}</a></h2>
-      {%- if not compact %}<p class="summary">{{ post.content | excerpt }}</p>{% endif %}
-      {%- if post.data.parshas.length %}
-      <p class="card-topics">{% for p in post.data.parshas %}<a class="chip chip-parsha" href="{{ p | tagUrl }}">{{ p }}</a>{% endfor %}</p>
-      {%- endif %}
+  {%- set heb = null if hideParsha else (post.data.parshas | hebrewParsha) %}
+  {%- set img = post | postImage %}
+  {%- set th = null %}{% if img %}{% set th = img | thumb(400) %}{% set th2 = img | thumb(240) %}{% endif %}
+  <li>
+    <a class="row-image" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{% if th %}<img src="{{ th }}" srcset="{{ th2 }} 240w, {{ th }} 400w" sizes="(max-width: 40rem) 5.25rem, 7.5rem" alt="" loading="lazy">{% endif %}</a>
+    <div class="row-text">
+      <time datetime="{{ post.date | isoDate }}">{{ post.date | listDate }}</time>
+      <{{ hl }} class="row-title"><a href="{{ post.url }}">{{ post.data.title }}</a></{{ hl }}>
     </div>
-    {%- if th %}<a class="post-card-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true"><img src="{{ th }}" alt="" loading="lazy"></a>{% endif %}
+    {%- if heb %}<span class="row-heb" lang="he" dir="rtl" title="Parshas {{ post.data.parshas[0] }}">{{ heb }}</span>{% endif %}
   </li>
 {%- endeach %}
 </ol>
+{%- else %}
+<ol class="tiles{% if noSummary %} tiles-small{% endif %}">
+{%- asyncEach post in postList %}
+  {%- set heb = null if hideParsha else (post.data.parshas | hebrewParsha) %}
+  {%- set img = post | postImage %}
+  {%- set th = null %}{% if img %}{% set th = img | thumb(720) %}{% set th2 = img | thumb(400) %}{% endif %}
+  <li class="tile">
+    <a class="tile-image{% if not th %} is-empty{% endif %}" href="{{ post.url }}" tabindex="-1" aria-hidden="true">
+      {%- if th %}<img src="{{ th }}" srcset="{{ th2 }} 400w, {{ th }} 720w" sizes="{{ '(max-width: 40rem) 45vw, 13rem' if noSummary else '(max-width: 40rem) 100vw, 23rem' }}" alt="" loading="lazy">{% else %}<span class="tile-fallback">{{ post.data.allCategories | first }}</span>{% endif %}
+      {%- if heb %}<span class="tile-heb" lang="he" dir="rtl">{{ heb }}</span>{% endif %}
+    </a>
+    <time datetime="{{ post.date | isoDate }}">{{ post.date | listDate }}</time>
+    <{{ hl }} class="tile-title"><a href="{{ post.url }}">{{ post.data.title }}</a></{{ hl }}>
+    {%- if not noSummary %}<p class="tile-summary">{{ post.content | excerpt(30) }}</p>{% endif %}
+  </li>
+{%- endeach %}
+</ol>
+{%- endif %}
